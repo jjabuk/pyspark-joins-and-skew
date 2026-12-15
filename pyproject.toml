@@ -1,0 +1,57 @@
+[project]
+name = "pyspark-joins-and-skew"
+version = "0.1.0"
+description = "PySpark on Spark 4 over Spark Connect: how Spark joins the clickstream with the products, and how to find and fix the skew bots make, from the event log"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    # The daily event files; its version is the tag in [tool.uv.sources].
+    "clickstream-gen",
+    "duckdb==2.0.0",
+    # The PySpark client alone (Spark Connect): no JVM on this side. The same version as the
+    # Spark server (docker-compose.yml), and as in pyspark-to-garage.
+    "pyspark-client==4.1.4",
+    "pyarrow==26.0.1",
+    # pyspark-client warns about pandas 3, which it does not support fully yet.
+    "pandas>=2.3,<3",
+    # DuckDB needs it to hand timestamps with a time zone to Python.
+    "pytz==2026.6",
+]
+
+[project.scripts]
+pyspark-joins-and-skew = "pyspark_joins_and_skew.__main__:main"
+
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.sources]
+clickstream-gen = { git = "https://github.com/jjabuk/clickstream-gen", tag = "v0.1.0" }
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "ruff==0.17.5",
+]
+notebooks = [
+    "marimo==0.26.1",
+]
+
+[tool.uv]
+default-groups = ["dev", "notebooks"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+# marimo shows the last expression of a cell.
+"notebooks/*" = ["B018"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["integration: needs the running stack (make up)"]
+addopts = "-m 'not integration'"

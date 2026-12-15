@@ -1,0 +1,41 @@
+# pyspark-joins-and-skew: one Spark 4 server, reached over Spark Connect from a plain Python
+# client. Settings come from .env (`make up` copies .env.example).
+#
+#   spark   Spark Connect server, Spark 4.1 on the JVM, local mode     localhost:15022
+#
+# The port differs from the other repositories of the course, so the stacks run side by side.
+
+services:
+  spark:
+    image: apache/spark:4.1.4 # keep in step with pyspark-client in pyproject.toml
+    restart: unless-stopped
+    # The event log records every task and the final plan of every query, one JSON file per
+    # server start, under data/spark-events/. DuckDB reads it on the host (eventlog.py): task
+    # times and shuffle rows without the Spark UI. Uncompressed and not rolled, so it is a
+    # plain file that can be read while Spark runs.
+    command:
+      - bash
+      - -c
+      - >-
+        mkdir -p /data/spark-events &&
+        exec /opt/spark/sbin/start-connect-server.sh
+        --conf spark.eventLog.enabled=true
+        --conf spark.eventLog.dir=/data/spark-events
+        --conf spark.eventLog.compress=false
+        --conf spark.eventLog.rolling.enabled=false
+        --conf spark.sql.session.timeZone=UTC
+    environment:
+      SPARK_NO_DAEMONIZE: "1" # run in the foreground; daemonized, the container would exit at once
+      SPARK_DRIVER_MEMORY: ${SPARK_DRIVER_MEMORY:-2g}
+    volumes:
+      # Paths in Spark code are read by the server: the event files are under /data here, and
+      # the event log is written back to data/spark-events/.
+      - ./data:/data
+    ports:
+      - "127.0.0.1:15022:15002" # localhost only: Spark Connect has no authentication
+    healthcheck:
+      test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/15002"]
+      interval: 5s
+      timeout: 3s
+      start_period: 20s
+      retries: 30
