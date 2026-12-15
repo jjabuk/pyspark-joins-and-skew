@@ -32,6 +32,11 @@ make tasks         # what each stage of the last query on the server did, from t
    answer and removes most of the skew. The skewed run and the first three fixes return the
    same rows.
 
+Each notebook ends with exercises; `notebooks/solutions/` has the answers, each checked by
+an `assert`: where the broadcast limit is and how Spark estimates a side by hand, a hint
+that broadcasts the big side, the grain trap of summing an order's total over its lines, the
+number of salts, and why an aggregation by the hot key is not skewed.
+
 ## Choices worth knowing
 
 - **Spark, not Sail.** Join strategies, hints, AQE and its skew join are Spark's: the plans
@@ -47,8 +52,8 @@ make tasks         # what each stage of the last query on the server did, from t
   products are broadcast, and AQE merges the shuffle partitions into one. Notebook 02 turns
   both off and lowers AQE's skew limits from 256 MB to 1 KB, and says so each time. Every
   run starts from Spark's defaults and puts them back after (`eventlog.run`).
-- **An explicit schema.** The events and products are read with fixed types, so the
-  answers do not depend on what the files happen to hold.
+- **An explicit schema.** The events, products, orders and order lines are read with fixed
+  types, so the answers do not depend on what the files happen to hold.
 - **Spark 4.1.4**, the same server and client version as in pyspark-to-garage.
 
 ## Running it locally
@@ -72,7 +77,7 @@ src/pyspark_joins_and_skew/
                        spark (the session), data (the two views, the query), plans (join
                        strategy and size estimates from EXPLAIN), eventlog (the event log as
                        DuckDB tables; run a query and report its tasks), CLI
-notebooks/             marimo notebooks, plain .py files
+notebooks/             marimo notebooks, plain .py files; solutions/ answers the exercises
 tests/                 unit tests; tests/integration needs the running server and the files
 ```
 

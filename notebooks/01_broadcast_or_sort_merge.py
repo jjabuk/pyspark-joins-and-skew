@@ -318,6 +318,24 @@ def _(eventlog, work):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
+    ## Exercises
+
+    Solve each one in a new cell below. The answers, each checked by an `assert`, are in
+    `notebooks/solutions/01_broadcast_or_sort_merge.py`.
+
+    1. **Where the limit is.** Find the value of `spark.sql.autoBroadcastJoinThreshold`, to
+       the kilobyte, at which Spark stops broadcasting the products. Then look at the events
+       side in `EXPLAIN COST`: Spark estimates it at 5.5 MiB after keeping two columns, also
+       under the default 10 MB. Work that number out by hand from the size of the files, and
+       say why Spark broadcasts the products and not the events.
+    2. **Broadcast the big side.** Run the query with `/*+ BROADCAST(e) */`. Does Spark
+       follow a hint for a side it estimates at 47 MiB on disk? Which side is the hash table
+       built from now, and what does the event log say about the shuffles of the join?
+    3. **The grain trap.** The views `orders` and `order_items` hold one row per order and
+       one per order line. Revenue per category, written as `sum(o.total_cents)` over
+       `orders JOIN order_items JOIN products`, adds up to more than all orders together. By
+       how much, and why? Write it so that the categories add up to the orders' total.
+
     ## What next
 
     - `make tasks` prints the same stage table for the last query that ran on the server,

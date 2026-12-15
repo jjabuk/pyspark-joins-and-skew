@@ -408,6 +408,18 @@ def _(mo):
     - **Look at the hot key first.** Here it was bots, and leaving them out changed the
       answer, not only the speed.
 
+    ## Exercises
+
+    Solve each one in a new cell below. The answers, each checked by an `assert`, are in
+    `notebooks/solutions/02_find_and_fix_skew.py`.
+
+    1. **Salt size.** Run fix C with 4, 64 and 256 salts. What happens to the most rows one
+       task reads, to the median task, and to the number of product rows the join has to
+       handle? Why does each extra salt help less than the one before?
+    2. **Skew in an aggregation.** Count the events per product with
+       `GROUP BY product_id`, with the settings of the skewed run. The shuffle is by the same
+       hot key. Is one task overloaded? Find the answer in the plan and in the event log.
+
     ## What next
 
     `make tasks` prints the stage table for the last query on the server. Run a query of your
