@@ -7,6 +7,10 @@ Spark 4.1 server over Spark Connect; there is no Spark UI. DuckDB reads Spark's 
 as tables. The event files come from
 [clickstream-gen](https://github.com/jjabuk/clickstream-gen).
 
+Read the notebooks without running anything, run and exported to HTML by `make export`:
+[broadcast or sort-merge](https://jjabuk.github.io/pyspark-joins-and-skew/01_broadcast_or_sort_merge.html),
+[finding and fixing a skewed join](https://jjabuk.github.io/pyspark-joins-and-skew/02_find_and_fix_skew.html).
+
 ```bash
 make up            # Spark 4.1's Spark Connect server in Docker, writing an event log
 make data          # 2026-01-25..2026-02-07 as daily JSONL files and the products, into data/
@@ -78,6 +82,7 @@ src/pyspark_joins_and_skew/
                        strategy and size estimates from EXPLAIN), eventlog (the event log as
                        DuckDB tables; run a query and report its tasks), CLI
 notebooks/             marimo notebooks, plain .py files; solutions/ answers the exercises
+docs/                  the notebooks run and exported to HTML (make export), served by GitHub Pages
 tests/                 unit tests; tests/integration needs the running server and the files
 ```
 
